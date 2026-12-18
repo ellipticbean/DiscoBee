@@ -2,7 +2,14 @@
 
 A MusicBee plugin that shows what you're playing on your Discord profile, with album covers that actually load.
 
-![DiscoBee showing "Listening to DiscoBee" on a Discord profile with the album cover and a progress bar](Screenshots/presence.png)
+| Playing | Paused |
+|---|---|
+| ![Discord activity card reading "Listening to DiscoBee", with the album cover, song, artist, album and a progress bar](Screenshots/playing.png) | ![The same activity card while paused, with a pause icon on the cover](Screenshots/paused.png) |
+| The cover, song, artist and album, with a live progress bar. | When you pause, a pause icon appears on the cover and the progress bar goes away. |
+
+In the member list and DMs, the artist (or the song, if you prefer) shows right under your name:
+
+![Member list entry showing Raven listening to Blue Öyster Cult](Screenshots/member-list.png)
 
 **[Download the latest release](https://github.com/ellipticbean/DiscoBee/releases/latest)**
 
@@ -28,9 +35,15 @@ DiscoBee is a fork of [DiscordBee](https://github.com/sll552/DiscordBee) by Stef
    *Microsoft Store version:* use **Edit → Preferences → Plugins → Add Plugin** and pick the zip instead.
 5. Start MusicBee and play something.
 
+DiscoBee now shows up under **Edit → Preferences → Plugins**, where **Configure...** opens its settings:
+
+![MusicBee Preferences, Plugins page, with DiscoBee and its Configure button highlighted](Screenshots/plugins.png)
+
 If nothing shows up in Discord, go to **User Settings → Activity Privacy** and make sure **Share your detected activities with others** is on. You need the Discord desktop app; the browser version can't show activities from other programs.
 
 ## Settings
+
+![The DiscoBee settings window](Screenshots/settings.png)
 
 Open the settings with **Edit → Preferences → Plugins → DiscoBee → Configure** or **Tools → DiscoBee → Settings...**.
 
@@ -57,6 +70,9 @@ You don't have to upload any art assets. DiscoBee loads covers and play/pause ic
 ## Troubleshooting
 
 - **Tools → DiscoBee → Status...** shows whether DiscoBee is connected to Discord, the last error Discord reported, and where the current cover came from.
+
+  ![The DiscoBee status window: connected as Raven, the current cover found on Deezer, 15 covers cached, and the log file location](Screenshots/status.png)
+
 - **Tools → DiscoBee → Open log file** opens the log. Tick *Detailed log* in the settings to see every message sent to Discord.
 - **Wrong or missing cover:** use *Find this album's cover again*. Albums with unusual tags can be set to *Upload my artwork only*.
 - Settings, the cover cache and the log are stored in `%AppData%\MusicBee\DiscoBee` (or the portable MusicBee's `AppData` folder).
