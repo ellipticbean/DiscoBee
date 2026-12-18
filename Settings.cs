@@ -7,31 +7,35 @@ namespace MusicBeePlugin
   using System.Runtime.Serialization;
   using System.Xml;
 
+  // fields are written via reflection (SetIfChanged) and by the DataContractSerializer
+#pragma warning disable CS0649
   [DataContract]
   public class Settings
   {
+    /// <summary>The Discord application DiscordBee registered. Its name is "MusicBee" and it has logo/play/pause/stop assets.</summary>
+    public const string DefaultDiscordAppId = "409394531948298250";
+
     private string FilePath { get; set; }
     public bool IsDirty { get; private set; }
 
     public static readonly IReadOnlyDictionary<string, string> defaults = new Dictionary<string, string>()
     {
       {"Separator", "./-_"},
-      {"LargeImageText", "MusicBee"},
-      {"SmallImageText", "[Volume]%"},
-      {"PresenceState", "[TrackTitle]"},
-      {"PresenceDetails", "[Artist] - [Album]"},
+      {"LargeImageText", "[Album]"},
+      {"SmallImageText", "[PlayState]"},
+      {"PresenceState", "[Artist]"},
+      {"PresenceDetails", "[TrackTitle]"},
       {"PresenceTrackCnt", "[TrackCount]"},
       {"PresenceTrackNo", "[TrackNo]"},
-      {"ButtonLabel", "View Last.fm Info"},
+      {"ButtonLabel", "View on Last.fm"},
       {"ButtonUrl", "https://www.last.fm/music/[Artist]/_/[TrackTitle]"},
-      {"DiscordAppId", "409394531948298250"}, // prod
-      //{"DiscordAppId", "408977077799354379"}, // dev
-      {"ImgurClientId", "09bef4c058080cd"},
+      {"DiscordAppId", DefaultDiscordAppId},
+      {"LogoImageUrl", ""},
     };
 
     public event EventHandler<SettingChangedEventArgs> SettingChanged;
 
-    // Don't serialize properties so only user set changes are serialized and not default values
+    // Only user-changed values are stored; null means "use the default".
 
     #region Settings
 
@@ -95,88 +99,111 @@ namespace MusicBeePlugin
 
     public string DiscordAppId
     {
-      get => _discordAppId ?? defaults["DiscordAppId"];
-      set
-      {
-        if (value?.Equals(defaults["DiscordAppId"]) == true)
-        {
-          _discordAppId = null;
-          return;
-        }
-        SetIfChanged("_discordAppId", value);
-      }
+      get => string.IsNullOrWhiteSpace(_discordAppId) ? defaults["DiscordAppId"] : _discordAppId;
+      set => SetIfChanged("_discordAppId", string.IsNullOrWhiteSpace(value) || value == DefaultDiscordAppId ? null : value.Trim());
     }
 
-    [DataMember] private string _imgurClientId;
+    public bool UsesDefaultAppId => DiscordAppId == DefaultDiscordAppId;
 
-    public string ImgurClientId
+    [DataMember] private string _logoImageUrl;
+
+    /// <summary>Optional https image shown when there's no cover. Empty = built-in logo.</summary>
+    public string LogoImageUrl
     {
-      get => _imgurClientId ?? defaults["ImgurClientId"];
-      set
-      {
-        if (value?.Equals(defaults["ImgurClientId"]) == true)
-        {
-          _imgurClientId = null;
-          return;
-        }
-        SetIfChanged("_imgurClientId", value);
-      }
+      get => _logoImageUrl ?? defaults["LogoImageUrl"];
+      set => SetIfChanged("_logoImageUrl", string.IsNullOrWhiteSpace(value) ? null : value.Trim());
     }
 
     [DataMember] private bool? _updatePresenceWhenStopped;
 
     public bool UpdatePresenceWhenStopped
     {
-      get => !_updatePresenceWhenStopped.HasValue || _updatePresenceWhenStopped.Value;
-      set => SetIfChanged("_updatePresenceWhenStopped", value);
+      get => _updatePresenceWhenStopped ?? true;
+      set => SetIfChanged("_updatePresenceWhenStopped", (bool?)value);
     }
 
     [DataMember] private bool? _showTime;
 
     public bool ShowTime
     {
-      get => _showTime == true;
-      set => SetIfChanged("_showTime", value);
+      get => _showTime ?? true;
+      set => SetIfChanged("_showTime", (bool?)value);
     }
 
     [DataMember] private bool? _showRemainingTime;
 
     public bool ShowRemainingTime
     {
-      get => _showRemainingTime == true;
-      set => SetIfChanged("_showRemainingTime", value);
+      get => _showRemainingTime ?? false;
+      set => SetIfChanged("_showRemainingTime", (bool?)value);
     }
 
     [DataMember] private bool? _textOnly;
 
     public bool TextOnly
     {
-      get => _textOnly == true;
-      set => SetIfChanged("_textOnly", value);
+      get => _textOnly ?? false;
+      set => SetIfChanged("_textOnly", (bool?)value);
     }
 
     [DataMember] private bool? _showPlayState;
 
     public bool ShowPlayState
     {
-      get => _showPlayState == true;
-      set => SetIfChanged("_showPlayState", value);
+      get => _showPlayState ?? true;
+      set => SetIfChanged("_showPlayState", (bool?)value);
     }
 
     [DataMember] private bool? _showOnlyNonPlayingState;
 
     public bool ShowOnlyNonPlayingState
     {
-      get => _showOnlyNonPlayingState == true;
-      set => SetIfChanged("_showOnlyNonPlayingState", value);
+      get => _showOnlyNonPlayingState ?? true;
+      set => SetIfChanged("_showOnlyNonPlayingState", (bool?)value);
     }
 
-    [DataMember] private bool? _uploadArtwork;
+    [DataMember] private int? _coverSource;
 
-    public bool UploadArtwork
+    /// <summary>0 = online lookup then upload, 1 = upload only, 2 = online lookup only, 3 = off.</summary>
+    public int CoverSource
     {
-      get => _uploadArtwork == true;
-      set => SetIfChanged("_uploadArtwork", value);
+      get => _coverSource ?? 0;
+      set => SetIfChanged("_coverSource", (int?)value);
+    }
+
+    [DataMember] private int? _uploadHost;
+
+    /// <summary>0 = Catbox (permanent), 1 = Litterbox (72 hours).</summary>
+    public int UploadHost
+    {
+      get => _uploadHost ?? 0;
+      set => SetIfChanged("_uploadHost", (int?)value);
+    }
+
+    [DataMember] private int? _activityType;
+
+    /// <summary>0 = "Listening to", 1 = "Playing".</summary>
+    public int ActivityType
+    {
+      get => _activityType ?? 0;
+      set => SetIfChanged("_activityType", (int?)value);
+    }
+
+    [DataMember] private int? _statusDisplay;
+
+    /// <summary>What follows "Listening to" in the member list: 0 = app name, 1 = state line, 2 = details line.</summary>
+    public int StatusDisplay
+    {
+      get => _statusDisplay ?? 1;
+      set => SetIfChanged("_statusDisplay", (int?)value);
+    }
+
+    [DataMember] private bool? _detailedLog;
+
+    public bool DetailedLog
+    {
+      get => _detailedLog ?? false;
+      set => SetIfChanged("_detailedLog", (bool?)value);
     }
 
     [DataMember] private string _buttonLabel;
@@ -184,15 +211,7 @@ namespace MusicBeePlugin
     public string ButtonLabel
     {
       get => string.IsNullOrEmpty(_buttonLabel) ? defaults["ButtonLabel"] : _buttonLabel;
-      set
-      {
-        if (value?.Equals(defaults["ButtonLabel"]) == true)
-        {
-          _buttonLabel = null;
-          return;
-        }
-        SetIfChanged("_buttonLabel", value);
-      }
+      set => SetIfChanged("_buttonLabel", value == defaults["ButtonLabel"] ? null : value);
     }
 
     [DataMember] private string _buttonUrl;
@@ -200,23 +219,15 @@ namespace MusicBeePlugin
     public string ButtonUrl
     {
       get => string.IsNullOrEmpty(_buttonUrl) ? defaults["ButtonUrl"] : _buttonUrl;
-      set
-      {
-        if (value?.Equals(defaults["ButtonUrl"]) == true)
-        {
-          _buttonUrl = null;
-          return;
-        }
-        SetIfChanged("_buttonUrl", value);
-      }
+      set => SetIfChanged("_buttonUrl", value == defaults["ButtonUrl"] ? null : value);
     }
 
     [DataMember] private bool? _showButton;
 
     public bool ShowButton
     {
-      get => _showButton == true;
-      set => SetIfChanged("_showButton", value);
+      get => _showButton ?? false;
+      set => SetIfChanged("_showButton", (bool?)value);
     }
 
     #endregion
@@ -229,7 +240,7 @@ namespace MusicBeePlugin
       {
         newSettings = Load(filePath);
       }
-      catch (Exception e) when (e is IOException || e is XmlException || e is InvalidOperationException)
+      catch (Exception e) when (e is IOException || e is XmlException || e is InvalidOperationException || e is SerializationException)
       {
         newSettings = new Settings();
       }
@@ -239,30 +250,39 @@ namespace MusicBeePlugin
       return newSettings;
     }
 
-    private void SetIfChanged<T>(string fieldName, T value)
+    /// <summary>Stores the raw field value; fires SettingChanged when the effective value changes.</summary>
+    private void SetIfChanged(string fieldName, object rawValue)
     {
-      FieldInfo target = GetType().GetField(fieldName, BindingFlags.NonPublic | BindingFlags.Instance);
-
-      if (target != null)
+      var field = GetType().GetField(fieldName, BindingFlags.NonPublic | BindingFlags.Instance);
+      var prop = field == null ? null : GetType().GetProperty(GetPropertyNameForField(field.Name), BindingFlags.Instance | BindingFlags.Public);
+      if (field == null || prop == null)
       {
-        PropertyInfo targetProp = GetType().GetProperty(GetPropertyNameForField(target.Name), BindingFlags.Instance | BindingFlags.Public);
-        object old = targetProp?.GetValue(this, null);
-        if (targetProp != null && !old.Equals(value))
+        return;
+      }
+
+      var oldRaw = field.GetValue(this);
+      if (Equals(oldRaw, rawValue))
+      {
+        return;
+      }
+
+      var oldEffective = prop.GetValue(this, null);
+      field.SetValue(this, rawValue);
+      IsDirty = true;
+      var newEffective = prop.GetValue(this, null);
+
+      if (!Equals(oldEffective, newEffective))
+      {
+        OnSettingChanged(new SettingChangedEventArgs
         {
-          target.SetValue(this, value);
-          IsDirty = true;
-          var eventArgs = new SettingChangedEventArgs
-          {
-            SettingProperty = targetProp.Name,
-            OldValue = old,
-            NewValue = value
-          };
-          OnSettingChanged(eventArgs);
-        }
+          SettingProperty = prop.Name,
+          OldValue = oldEffective,
+          NewValue = newEffective
+        });
       }
     }
 
-    private string GetPropertyNameForField(string field)
+    private static string GetPropertyNameForField(string field)
     {
       if (field.StartsWith("_"))
       {
@@ -279,9 +299,10 @@ namespace MusicBeePlugin
         return;
       }
 
-      if (Path.GetDirectoryName(FilePath) != null && !Directory.Exists(Path.GetDirectoryName(FilePath)))
+      var dir = Path.GetDirectoryName(FilePath);
+      if (dir != null && !Directory.Exists(dir))
       {
-        Directory.CreateDirectory(Path.GetDirectoryName(FilePath) ?? throw new InvalidOperationException());
+        Directory.CreateDirectory(dir);
       }
 
       using (var writer = XmlWriter.Create(FilePath))
@@ -290,6 +311,7 @@ namespace MusicBeePlugin
         serializer.WriteObject(writer, this);
         writer.Flush();
       }
+      IsDirty = false;
     }
 
     private static Settings Load(string filePath)
@@ -297,7 +319,19 @@ namespace MusicBeePlugin
       using (var stream = File.OpenRead(filePath))
       {
         var serializer = new DataContractSerializer(typeof(Settings));
-        return serializer.ReadObject(stream) as Settings;
+        return serializer.ReadObject(stream) as Settings ?? throw new InvalidOperationException("empty settings file");
+      }
+    }
+
+    /// <summary>Resets every setting to its default (fires change events), keeps the file path.</summary>
+    public void Clear()
+    {
+      foreach (var field in GetType().GetFields(BindingFlags.NonPublic | BindingFlags.Instance))
+      {
+        if (field.Name.StartsWith("_") && field.GetCustomAttribute<DataMemberAttribute>() != null)
+        {
+          SetIfChanged(field.Name, null);
+        }
       }
     }
 
@@ -307,40 +341,6 @@ namespace MusicBeePlugin
       {
         File.Delete(FilePath);
       }
-
-      if (Path.GetDirectoryName(FilePath) != null && Directory.Exists(Path.GetDirectoryName(FilePath)))
-      {
-        Directory.Delete(Path.GetDirectoryName(FilePath) ?? throw new InvalidOperationException());
-      }
-
-      Clear();
-    }
-
-    public void Clear()
-    {
-      foreach (var propertyInfo in GetType().GetProperties())
-      {
-        if (propertyInfo.PropertyType == typeof(string) && propertyInfo.Name != "FilePath")
-        {
-          propertyInfo.SetValue(this, null, null);
-        }
-      }
-
-      // field is used for boolean settings because nullable is used internally and property would be non-nullable
-      foreach (var fieldInfo in GetType().GetFields(BindingFlags.NonPublic | BindingFlags.Instance))
-      {
-        if (!fieldInfo.Name.StartsWith("_"))
-        {
-          continue;
-        }
-
-        if (fieldInfo.FieldType == typeof(bool?))
-        {
-          fieldInfo.SetValue(this, null);
-        }
-      }
-
-      IsDirty = false;
     }
 
     protected virtual void OnSettingChanged(SettingChangedEventArgs e)
@@ -355,4 +355,5 @@ namespace MusicBeePlugin
       public object NewValue { get; set; }
     }
   }
+#pragma warning restore CS0649
 }

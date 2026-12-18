@@ -1,111 +1,76 @@
-# DiscordBee
+# DiscoBee
 
-[![Github All Releases](https://img.shields.io/github/downloads/sll552/DiscordBee/total.svg)](https://github.com/sll552/DiscordBee/releases)
-[![AppVeyor](https://img.shields.io/appveyor/ci/sll552/DiscordBee.svg)](https://ci.appveyor.com/project/sll552/discordbee)
-[![GitHub license](https://img.shields.io/github/license/sll552/DiscordBee.svg)](https://github.com/sll552/DiscordBee/blob/master/LICENSE)
-[![Discord](https://img.shields.io/discord/993112078153961523?color=5865f2&logo=discord)](https://discord.gg/nmj3e2nhTd)
+A MusicBee plugin that shows what you're playing on your Discord profile, with album covers that actually load.
 
-MusicBee plugin that updates your Discord status with the currently playing track
+![DiscoBee showing "Listening to DiscoBee" on a Discord profile with the album cover and a progress bar](Screenshots/presence.png)
 
-## Installation
+**[Download the latest release](https://github.com/ellipticbean/DiscoBee/releases/latest)**
 
-Just copy all plugin files into your MusicBee Plugins directory (usually "C:\Program Files (x86)\MusicBee\Plugins").
+DiscoBee is a fork of [DiscordBee](https://github.com/sll552/DiscordBee) by Stefan Lengauer (Apache 2.0). The settings window and placeholder system come from DiscordBee. The Discord connection and the album cover handling are rewritten.
 
-### Microsoft Store Version of MusicBee
+## What's different from DiscordBee
 
-If you are using the Store version of MusicBee please use the "Add Plugin" button in MusicBee -> Settings -> Plugins and select the latest release .zip. It may display an error message (something like "... initialise Method not found ..."), ignore it and restart MusicBee. The Plugin should be loaded now.
+- **Album covers without Imgur.** DiscoBee first looks the cover up by artist and album on iTunes, then Deezer, then MusicBrainz/Cover Art Archive. If none of them has it, it uploads MusicBee's own artwork (shrunk to 512px) to [Catbox](https://catbox.moe) or Litterbox (deleted after 72 hours). Discord loads the image straight from that link, so nothing has to be registered with Discord. Results are cached in `covers.json`, so each album is only looked up once.
+- **"Listening to" with a progress bar**, like Spotify, instead of "Playing". You can switch back to "Playing" if you prefer it.
+- **Member list text.** You choose what follows "Listening to" in the member list: the app name, the artist, or the song.
+- **Time bar fixed.** DiscordBee sent the time in seconds where Discord expects milliseconds, which is most likely why its time bar broke after Discord's late-2024 update.
+- **Seeking updates the time.** MusicBee sends no event when you seek, so DiscoBee checks the position every 2 seconds.
+- **New Discord connection code** that replaces the outdated library. It reconnects on its own when Discord restarts, and Discord's error messages are written to a log file you can open.
+- **One DLL with no extra files.** It doesn't need Newtonsoft, RestSharp or DiscordRPC.
+- **Tools → DiscoBee menu** with Status, *Find this album's cover again*, Reconnect to Discord, Clear cover cache, and Open log file.
 
-### Migration from v2.x to v3.x
+## Install
 
-#### Pre - Installation
+1. Download `DiscoBee.zip` from the [latest release](https://github.com/ellipticbean/DiscoBee/releases/latest). Right-click it → **Properties** → tick **Unblock** → OK. Do this *before* extracting, or Windows may block the DLL.
+2. Close MusicBee.
+3. If DiscordBee is installed, remove it from the MusicBee `Plugins` folder: delete `mb_DiscordBee.dll` and the `DiscordBee` folder.
+4. Copy `mb_DiscoBee.dll` into the `Plugins` folder. It's usually `C:\Program Files (x86)\MusicBee\Plugins`, or the `Plugins` folder inside a portable MusicBee.
+   *Microsoft Store version:* use **Edit → Preferences → Plugins → Add Plugin** and pick the zip instead.
+5. Start MusicBee and play something.
 
-If you have currently installed some version 2.x of this plugin please delete all the plugin files from the plugin directory `(x86)\MusicBee\Plugins` before installing version 3.x of the plugin. The files to be removed are:
+If nothing shows up in Discord, go to **User Settings → Activity Privacy** and make sure **Share your detected activities with others** is on. You need the Discord desktop app; the browser version can't show activities from other programs.
 
-- `mb_DiscordBee.dll`
-- `mb_DiscordBee.dll.config`
-- `DiscordRPC.dll`
-- `Newtonsoft.Json.dll`
+## Settings
 
-This will **not** remove any custom settings you have made.
+Open the settings with **Edit → Preferences → Plugins → DiscoBee → Configure** or **Tools → DiscoBee → Settings...**.
 
-#### Settings
+The top half looks like the Discord activity card. Each field accepts placeholders like `[TrackTitle]`, `[Artist]` and `[Album]`. Click **Placeholders** to list every tag of the playing song, including virtual tags.
 
-The separators setting will be reset to default upon first start of version 3.x. This happens only one time and you can reset it to your previous setting immediately.
+| Option | What it does |
+|---|---|
+| Activity type | "Listening to" (progress bar) or "Playing" |
+| Member list shows | What follows "Listening to" in the member list: app name, line 2, or line 1 |
+| Album covers | *Look up online, then upload* (default) · *Upload my artwork only* · *Look up online only* · *Off* |
+| Upload covers to | Catbox (permanent) or Litterbox (72 hours) |
+| Discord App ID | Empty = the default app, shown as "MusicBee". See below to show your own name |
+| Logo image URL | An https image to show when there's no cover |
 
-## Usage
+### Show "DiscoBee" (or any name) instead of "MusicBee"
 
-After installing the plugin start MusicBee and your Discord status should be showing informations about your current song.
+The name above the activity is the name of the Discord *application*.
 
-The Discord API has a 15s rate limit, so it can take up to 15s for a status change to actually show in Discord.
+1. Go to <https://discord.com/developers/applications>, click **New Application**, and name it whatever you want displayed (e.g. `DiscoBee`).
+2. Copy the **Application ID** and paste it into DiscoBee's settings.
 
-## Configuration
+You don't have to upload any art assets. DiscoBee loads covers and play/pause icons by link.
 
-![Settings](Screenshots/settings.png)
+## Troubleshooting
 
-You can configure what is displayed in your profile by opening the plugin settings in MusicBee "Edit -> Preferences -> Plugins -> DiscordBee -> Configure".
+- **Tools → DiscoBee → Status...** shows whether DiscoBee is connected to Discord, the last error Discord reported, and where the current cover came from.
+- **Tools → DiscoBee → Open log file** opens the log. Tick *Detailed log* in the settings to see every message sent to Discord.
+- **Wrong or missing cover:** use *Find this album's cover again*. Albums with unusual tags can be set to *Upload my artwork only*.
+- Settings, the cover cache and the log are stored in `%AppData%\MusicBee\DiscoBee` (or the portable MusicBee's `AppData` folder).
 
-The settings window is designed after the Discord profile view and has all elements editable with the default values preloaded. You can use all metadata fields that MusicBee provides in your custom strings. All valid metadata fields in square brackets will be replaced by the values of the currently playing song.
+## Privacy
 
-To see which fields are available press the "Placeholders" button and a window will open containing a table with all fields and their values for the current song.
+Online lookups send the artist and album name to Apple (iTunes), Deezer and MusicBrainz. Uploads put the cover image on catbox.moe at an unlisted but public link. Choose *Look up online only* if you never want anything uploaded.
 
-You can also change which characters are treated as separators. Separator characters will be stripped in certain conditions e.g. a field is empty and the separator would be at the end.
+## Building
 
-If you are unhappy with your changes, you can always restore the defaults and save again.
+- **Windows:** `dotnet build -c Release` (or open `DiscoBee.sln` in Visual Studio). The plugin is `bin\Release\net48\mb_DiscoBee.dll`.
+- **Linux:** `./build.sh` (needs `dotnet-sdk-8.0` and `mono-devel`). Tests: `./tests/run.sh`.
+- The GitHub Actions workflow builds every push and attaches `DiscoBee.zip` to releases when you push a `v*` tag.
 
-### Album Covers
+## License
 
-If the cover upload feature is enabled your album covers will be uploaded to an anonymous Imgur album. This album is unique to every instance of the plugin, so nothing is shared between users of the plugin.
-You don't need an Imgur account for this feature to work.
-
-When enabling this feature it can take a few minutes until the uploads are working (suspectedly because of a delay in album creation). This only happens when the album is created the first time.
-
-Imgur has rate limits regarding uploads, those are handled by the plugin. There is a global rate limit per application as well as per user. That means even if you did not upload any covers today, it might still not work for you. You can check the status of the uploader in MusicBee under `tools -> DiscordBee -> Uploader Health`.
-
-![Tools Menu](Screenshots/tools_menu.png)
-
-If the uploader becomes unhealthy only cached covers will work until it becomes healthy again.
-
-### Buttons
-
-If you configure a custom button and would like to test it, you cannot click on the button yourself in the Discord client, this is per design and a limitation by Discord.
-You can however use the browser version of Discord to test your button.
-
-### Custom Discord App ID
-
-You can use your own Discord "Application" with this plugin. This enables you to change the default pictures and the name above the presence (which defaults to "MusicBee").
-
-If you want to use a custom App Id you have to create one. Got to https://discord.com/developers/applications/ and login using the account that the plugin is used with. Create a new application with a name of your choice using the button on the top right. After doing so you will get an overview of your new application, here you can copy your `Application ID`.
-
-For your new Application to be useable with the plugin you need to upload the assets that are defined [here](https://github.com/sll552/DiscordBee/blob/master/DiscordTools/Assets/AssetManager.cs#L11-L14).
-That means you need to upload one picture for each asset, all assets must be present with their defined names. For example to change the logo which is displayed if album covers are not enabled you need to:
-  
-  1. Open the Discord developer Dashboard
-  1. Select a picture that meets the requirements.
-  1. Upload this picture and name the asset `logo`
-  1. Upload all the other assets from the [Resources Folder](Resources/Icons/) with their respective names.
-
-When you are done uploading the assets you can take your `Application ID` from the dashboard and insert it in the DiscordBee settings. Now DiscordBee will use your custom Name and assets.
-
-### Custom Imgur Client ID
-
-To circumvent the global rate limits you can use your own Imgur Client ID. This is only recommended if you experience that the uploader health is immediately (after first upload) false even if you haven't used DiscordBee for a day.
-
-To get a client ID you must register an application at Imgur. You need an account for that.
-Go to the [Registration Page](https://api.imgur.com/oauth2/addclient) and fill out the form by first selecting the 2nd option then selecting the 3rd for `Authorization type` (Anonymous), this dance is required for the form to ignore the URL that you don't need. You will receive a Client Id and a secret, you will only need the ID.
-
-Copy the ID and insert it in the DiscordBee Settings. The new Client ID will be used after changing the current song.
-
-## Screenshots
-
-![Small presence](Screenshots/small_presence.png)
-![Small presence with album cover](Screenshots/small_presence_cover.png)
-![Profile](Screenshots/profile_presence.png)
-
-## Contributing
-
-Feel free to send pull requests or open issues. The project is a Visual Studio 2019 Solution.
-
-## Libraries and Assets used
-
-- [Discord RPC Sharp](https://github.com/Lachee/discord-rpc-csharp)
-- [MusicBee Logo](https://ru.wikipedia.org/wiki/%D0%A4%D0%B0%D0%B9%D0%BB:MusicBee_Logo.png)
+Apache License 2.0, the same as DiscordBee. See `LICENSE` and `NOTICE`.

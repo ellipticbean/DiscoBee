@@ -1,0 +1,31 @@
+DiscoBee 1.0.0 - MusicBee plugin for Discord Rich Presence
+===========================================================
+
+INSTALL
+1. Before extracting this zip: right-click it -> Properties -> tick "Unblock" -> OK.
+   (Otherwise Windows can block the DLL and MusicBee won't load it.)
+2. Close MusicBee.
+3. If you have DiscordBee installed, delete these from MusicBee's Plugins folder:
+     mb_DiscordBee.dll
+     the "DiscordBee" folder
+4. Copy mb_DiscoBee.dll into MusicBee's Plugins folder, usually:
+     C:\Program Files (x86)\MusicBee\Plugins
+   (Portable MusicBee: the Plugins folder next to MusicBee.exe.
+    Microsoft Store MusicBee: Edit > Preferences > Plugins > Add Plugin, and pick this zip.)
+5. Start MusicBee and play a song.
+
+SETTINGS
+  Edit > Preferences > Plugins > DiscoBee > Configure
+  or Tools > DiscoBee > Settings...
+
+NOTHING SHOWING IN DISCORD?
+  - Use the Discord desktop app. The browser version can't show it.
+  - Discord: User Settings > Activity Privacy > "Share your detected activities
+    with others" must be on.
+  - MusicBee: Tools > DiscoBee > Status... shows the connection and the last error.
+  - Tools > DiscoBee > Open log file shows more detail.
+
+WANT IT TO SAY "DiscoBee" INSTEAD OF "MusicBee"?
+  Create an application named "DiscoBee" at https://discord.com/developers/applications,
+  copy its Application ID, and paste it into the Discord App ID box in the settings.
+  You don't need to upload any images there.

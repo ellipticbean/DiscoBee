@@ -4,12 +4,12 @@ using System.Runtime.InteropServices;
 // General Information about an assembly is controlled through the following 
 // set of attributes. Change these attribute values to modify the information
 // associated with an assembly.
-[assembly: AssemblyTitle("DiscordBee")]
-[assembly: AssemblyDescription("")]
+[assembly: AssemblyTitle("DiscoBee")]
+[assembly: AssemblyDescription("MusicBee plugin that shows the playing song on your Discord profile")]
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("")]
-[assembly: AssemblyProduct("DiscordBee")]
-[assembly: AssemblyCopyright("Copyright ©  2023")]
+[assembly: AssemblyProduct("DiscoBee")]
+[assembly: AssemblyCopyright("Copyright © 2023 Stefan Lengauer, © 2026 Raven")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 
@@ -19,7 +19,7 @@ using System.Runtime.InteropServices;
 [assembly: ComVisible(false)]
 
 // The following GUID is for the ID of the typelib if this project is exposed to COM
-[assembly: Guid("c1acdbd8-6b22-4807-bba3-d0237ccd74c1")]
+[assembly: Guid("e21fe35d-c29b-4126-aa3e-eef2eacb558d")]
 
 // Version information for an assembly consists of the following four values:
 //

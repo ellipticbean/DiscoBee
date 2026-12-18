@@ -1,0 +1,19 @@
+DiscoBee
+Copyright 2026 Raven
+
+This product is a modified version of DiscordBee
+(https://github.com/sll552/DiscordBee), Copyright Stefan Lengauer,
+licensed under the Apache License, Version 2.0.
+
+Changes from DiscordBee 3.1.0:
+- Replaced the DiscordRPC library with a new Discord IPC client (Discord/).
+- Replaced Imgur uploading with online cover lookups (iTunes, Deezer,
+  MusicBrainz / Cover Art Archive) and Catbox/Litterbox uploads (Covers/).
+- Added "Listening to" activity type, status display type, millisecond
+  timestamps, seek detection, logging (Util/) and a Tools menu.
+- Rewrote the settings window (UI/SettingsWindow.cs) and the settings model.
+- Removed the Newtonsoft.Json, RestSharp and DiscordRPC dependencies.
+
+Unchanged or lightly modified from DiscordBee: LayoutHandler.cs,
+MusicBeeInterface.cs (MusicBee API), SortableBindingList.cs,
+ValidationHelpers.cs, UI/PlaceholderTableWindow, Resources/Icons.
