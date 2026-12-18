@@ -69,7 +69,7 @@ Online lookups send the artist and album name to Apple (iTunes), Deezer and Musi
 
 - **Windows:** `dotnet build -c Release` (or open `DiscoBee.sln` in Visual Studio). The plugin is `bin\Release\net48\mb_DiscoBee.dll`.
 - **Linux:** `./build.sh` (needs `dotnet-sdk-8.0` and `mono-devel`). Tests: `./tests/run.sh`.
-- The GitHub Actions workflow builds every push and attaches `DiscoBee.zip` to releases when you push a `v*` tag.
+- **Releases:** GitHub Actions builds every push. When a push to `main` has a new version number (`VersionMajor`/`VersionMinor`/`VersionRevision` in `DiscoBee.cs`), it publishes a release with `DiscoBee.zip`, using that version's section of `CHANGELOG.md` as the notes.
 
 ## License
 
